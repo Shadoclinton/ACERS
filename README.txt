@@ -1,8 +1,7 @@
-ACERS — Automated Course Evaluation and Reporting System
-=========================================================
+ACERS  Automated Course Evaluation and Reporting System
 
 SETUP INSTRUCTIONS
-------------------
+
 
 1. DATABASE
    - Install MySQL and create the database:
