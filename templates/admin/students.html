@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:20px;gap:10px;">
+  <button class="btn btn-primary" onclick="openModal('modal-add-student')">
+    <i class="fas fa-user-plus"></i> Add Student
+  </button>
+  <button class="btn btn-outline" onclick="openModal('modal-enroll')">
+    <i class="fas fa-link"></i> Enroll Student
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header" style="padding-bottom:16px;">
+    <span class="card-title">All Students <span style="color:var(--slate-400);font-weight:400;font-size:.85rem;">({{ students|length }})</span></span>
+    <input type="text" placeholder="Search students..." id="search-input" class="form-control" style="width:220px;padding:8px 12px;">
+  </div>
+  <div class="table-wrapper">
+    <table id="students-table">
+      <thead>
+        <tr>
+          <th>Matric No.</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Level</th>
+          <th>Enrolled</th>
+          <th>Submitted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr class="student-row">
+          <td><strong style="color:var(--blue-700);">{{ student.matric_number }}</strong></td>
+          <td>{{ student.name }}</td>
+          <td>{{ student.department or '—' }}</td>
+          <td>{{ student.level or '—' }}</td>
+          <td>{{ student.enrolled_count }}</td>
+          <td>{{ student.response_count }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}"
+                  onsubmit="return confirm('Remove {{ student.name }}? This cannot be undone.')">
+              <button type="submit" class="btn btn-danger btn-sm">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" style="text-align:center;color:var(--slate-500);padding:40px;">
+            No students added yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-student">
+  <div class="modal">
+    <div class="modal-title">Add New Student</div>
+    <form method="POST" action="{{ url_for('admin.add_student') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. John Okafor" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matric Number *</label>
+          <input type="text" name="matric_number" class="form-control" placeholder="SU/22/CS/001" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email (Optional)</label>
+        <input type="email" name="email" class="form-control" placeholder="student@university.edu">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <input type="text" name="department" class="form-control" placeholder="Computer Science">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Level</label>
+          <select name="level" class="form-control">
+            <option value="">Select level</option>
+            <option>100</option><option>200</option><option>300</option>
+            <option>400</option><option>500</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password *</label>
+        <input type="password" name="password" class="form-control" placeholder="Temporary password" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-student')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-enroll">
+  <div class="modal">
+    <div class="modal-title">Enroll Student in Course</div>
+    <form method="POST" action="{{ url_for('admin.enroll') }}">
+      <div class="form-group">
+        <label class="form-label">Student Matric Number</label>
+        <select name="student_id" class="form-control" required>
+          <option value="">Select student</option>
+          {% for student in students %}
+          <option value="{{ student.id }}">{{ student.matric_number }} — {{ student.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Course</label>
+        <select name="course_id" class="form-control" required>
+          <option value="">Select course</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-enroll')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-link"></i> Enroll</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('search-input').addEventListener('input', function() {
+  const query = this.value.toLowerCase();
+  document.querySelectorAll('.student-row').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+  });
+});
+
+fetch('/admin/courses_json').then(r => r.json()).then(data => {
+  const sel = document.querySelector('#modal-enroll select[name="course_id"]');
+  data.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.course_code + ' — ' + c.course_title;
+    sel.appendChild(opt);
+  });
+}).catch(() => {});
+</script>
+{% endblock %}

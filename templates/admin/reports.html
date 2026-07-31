@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Evaluation Reports{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+.report-card {
+  background: var(--white);
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+
+.report-card:hover { box-shadow: var(--shadow-md); }
+
+.report-card-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--slate-100);
+  gap: 16px;
+}
+
+.report-course-code {
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--blue-600);
+  margin-bottom: 4px;
+}
+
+.report-course-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--slate-900);
+}
+
+.report-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.report-meta-item {
+  font-size: .8rem;
+  color: var(--slate-500);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.report-score-badge {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.report-body {
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 24px;
+  align-items: start;
+}
+
+.score-breakdown {
+  display: grid;
+  gap: 8px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .82rem;
+}
+
+.score-row-label {
+  width: 180px;
+  color: var(--slate-700);
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.score-row-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--slate-100);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.score-row-fill {
+  height: 100%;
+  background: var(--blue-500);
+  border-radius: 4px;
+  transition: width 1s ease;
+}
+
+.score-row-val {
+  width: 32px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--slate-700);
+}
+
+.chart-mini { position: relative; height: 180px; }
+
+@media (max-width: 900px) {
+  .report-body { grid-template-columns: 1fr; }
+  .score-row-label { width: 140px; font-size: .78rem; }
+}
+
+.no-data-state {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--slate-500);
+}
+
+.no-data-state i { font-size: 3rem; margin-bottom: 12px; display: block; color: var(--slate-300); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+  <div style="font-size:.9rem;color:var(--slate-500);">
+    Showing evaluation data for <strong style="color:var(--slate-900);">{{ report_data|length }}</strong> course(s).
+  </div>
+  <a href="{{ url_for('admin.export_csv') }}" class="btn btn-primary">
+    <i class="fas fa-download"></i> Export CSV
+  </a>
+</div>
+
+{% set q_labels = [
+  'Course organization',
+  'Clarity of instruction',
+  'Quality of materials',
+  'Instructor availability',
+  'Fairness of assessments',
+  'Appropriate workload',
+  'Knowledge gained',
+  'Overall satisfaction'
+] %}
+
+{% for course in report_data %}
+  {% if course.response_count and course.response_count > 0 %}
+  <div class="report-card">
+    <div class="report-card-header">
+      <div>
+        <div class="report-course-code">{{ course.course_code }}</div>
+        <div class="report-course-title">{{ course.course_title }}</div>
+        <div class="report-meta">
+          {% if course.instructor_name %}
+          <div class="report-meta-item"><i class="fas fa-chalkboard-teacher"></i> {{ course.instructor_name }}</div>
+          {% endif %}
+          {% if course.semester %}
+          <div class="report-meta-item"><i class="fas fa-calendar-alt"></i> {{ course.semester }} {{ course.academic_year or '' }}</div>
+          {% endif %}
+          <div class="report-meta-item"><i class="fas fa-users"></i> {{ course.response_count }} response(s)</div>
+        </div>
+      </div>
+      <div>
+        {% if course.avg_score >= 4.5 %}
+          <div class="report-score-badge score-badge excellent">{{ course.avg_score }} / 5</div>
+        {% elif course.avg_score >= 3.5 %}
+          <div class="report-score-badge score-badge good">{{ course.avg_score }} / 5</div>
+        {% elif course.avg_score >= 2.5 %}
+          <div class="report-score-badge score-badge average">{{ course.avg_score }} / 5</div>
+        {% else %}
+          <div class="report-score-badge score-badge poor">{{ course.avg_score }} / 5</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="report-body">
+      <div class="score-breakdown">
+        {% set scores = [course.q1, course.q2, course.q3, course.q4, course.q5, course.q6, course.q7, course.q8] %}
+        {% for i in range(8) %}
+        <div class="score-row">
+          <div class="score-row-label">{{ q_labels[i] }}</div>
+          <div class="score-row-bar">
+            <div class="score-row-fill" style="width:{{ ((scores[i] or 0) / 5 * 100)|int }}%"></div>
+          </div>
+          <div class="score-row-val">{{ scores[i] or '—' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="chart-mini">
+        <canvas id="chart-{{ loop.index }}"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const ctx = document.getElementById('chart-{{ loop.index }}');
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8'],
+        datasets: [{
+          data: [{{ course.q1 or 0 }},{{ course.q2 or 0 }},{{ course.q3 or 0 }},{{ course.q4 or 0 }},
+                 {{ course.q5 or 0 }},{{ course.q6 or 0 }},{{ course.q7 or 0 }},{{ course.q8 or 0 }}],
+          backgroundColor: 'rgba(29,78,216,.12)',
+          borderColor: '#1d4ed8',
+          borderWidth: 2,
+          pointBackgroundColor: '#1d4ed8',
+          pointRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            min: 0, max: 5,
+            ticks: { stepSize: 1, font: { size: 10 } },
+            grid: { color: 'rgba(0,0,0,.06)' },
+            angleLines: { color: 'rgba(0,0,0,.06)' },
+            pointLabels: { font: { size: 10 } }
+          }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  })();
+  </script>
+
+  {% else %}
+  <div class="report-card">
+    <div class="report-card-header">
+      <div>
+        <div class="report-course-code">{{ course.course_code }}</div>
+        <div class="report-course-title">{{ course.course_title }}</div>
+      </div>
+    </div>
+    <div class="no-data-state">
+      <i class="fas fa-chart-bar"></i>
+      No evaluations submitted for this course yet.
+    </div>
+  </div>
+  {% endif %}
+{% else %}
+<div class="no-data-state">
+  <i class="fas fa-inbox"></i>
+  No courses found.
+</div>
+{% endfor %}
+{% endblock %}

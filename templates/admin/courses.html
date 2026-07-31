@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block page_title %}Course Management{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+  <button class="btn btn-primary" onclick="openModal('modal-add-course')">
+    <i class="fas fa-plus"></i> Add Course
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header" style="padding-bottom:16px;">
+    <span class="card-title">All Courses <span style="color:var(--slate-400);font-weight:400;font-size:.85rem;">({{ courses|length }})</span></span>
+    <input type="text" placeholder="Search courses..." id="search-input" class="form-control" style="width:220px;padding:8px 12px;">
+  </div>
+  <div class="table-wrapper">
+    <table id="courses-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Instructor</th>
+          <th>Semester</th>
+          <th>Enrolled</th>
+          <th>Responses</th>
+          <th>Avg Score</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr class="course-row">
+          <td><strong style="color:var(--blue-700);">{{ course.course_code }}</strong></td>
+          <td>{{ course.course_title }}</td>
+          <td>{{ course.instructor_name or '—' }}</td>
+          <td>{{ course.semester or '—' }}</td>
+          <td>{{ course.enrolled_count }}</td>
+          <td>{{ course.response_count }}</td>
+          <td>
+            {% if course.avg_score %}
+              {% if course.avg_score >= 4.5 %}
+                <span class="score-badge excellent">{{ course.avg_score }}</span>
+              {% elif course.avg_score >= 3.5 %}
+                <span class="score-badge good">{{ course.avg_score }}</span>
+              {% elif course.avg_score >= 2.5 %}
+                <span class="score-badge average">{{ course.avg_score }}</span>
+              {% else %}
+                <span class="score-badge poor">{{ course.avg_score }}</span>
+              {% endif %}
+            {% else %}
+              <span style="color:var(--slate-400);font-size:.82rem;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.delete_course', course_id=course.id) }}"
+                  onsubmit="return confirm('Delete {{ course.course_code }}? All enrollments and responses will be lost.')">
+              <button type="submit" class="btn btn-danger btn-sm">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center;color:var(--slate-500);padding:40px;">
+            No courses created yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-course">
+  <div class="modal">
+    <div class="modal-title">Add New Course</div>
+    <form method="POST" action="{{ url_for('admin.add_course') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Course Code *</label>
+          <input type="text" name="course_code" class="form-control" placeholder="e.g. CSC301" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <input type="text" name="academic_year" class="form-control" placeholder="2024/2025">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Course Title *</label>
+        <input type="text" name="course_title" class="form-control" placeholder="e.g. Data Structures & Algorithms" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <input type="text" name="department" class="form-control" placeholder="Computer Science">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Semester</label>
+          <select name="semester" class="form-control">
+            <option value="">Select</option>
+            <option>First Semester</option>
+            <option>Second Semester</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instructor Name</label>
+        <input type="text" name="instructor_name" class="form-control" placeholder="Dr. Adebayo">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-course')">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Course</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('search-input').addEventListener('input', function() {
+  const query = this.value.toLowerCase();
+  document.querySelectorAll('.course-row').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

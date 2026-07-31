@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACERS — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-900: #0d1b3e;
+  --blue-800: #1a2f6b;
+  --blue-700: #1e3a8a;
+  --blue-600: #1d4ed8;
+  --blue-500: #3b82f6;
+  --blue-400: #60a5fa;
+  --blue-100: #dbeafe;
+  --blue-50:  #eff6ff;
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --slate-300: #cbd5e1;
+  --slate-100: #f1f5f9;
+  --white: #ffffff;
+  --danger: #ef4444;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--blue-900);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(29,78,216,.35) 0%, transparent 70%);
+  top: -150px; right: -150px;
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(96,165,250,.15) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  pointer-events: none;
+}
+
+.login-card {
+  background: var(--white);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.4);
+  position: relative;
+  z-index: 1;
+  animation: cardIn .5s cubic-bezier(.16,1,.3,1);
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(24px) scale(.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.card-header {
+  background: var(--blue-900);
+  padding: 36px 36px 28px;
+  text-align: center;
+  position: relative;
+}
+
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px; height: 56px;
+  background: var(--blue-600);
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(29,78,216,.4);
+}
+
+.logo-mark i { color: white; font-size: 1.4rem; }
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: .5px;
+}
+
+.brand-sub {
+  font-size: .78rem;
+  color: var(--blue-400);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+}
+
+.card-body { padding: 32px 36px 36px; }
+
+.flash-container { margin-bottom: 16px; }
+
+.flash {
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: .85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flash.error { background: #fee2e2; color: #991b1b; }
+
+.role-tabs {
+  display: flex;
+  background: var(--slate-100);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 4px;
+}
+
+.role-tab {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--slate-500);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.role-tab.active {
+  background: var(--white);
+  color: var(--blue-700);
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+
+.form-group { margin-bottom: 18px; }
+
+.form-label {
+  display: block;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--slate-700);
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.input-wrap { position: relative; }
+
+.input-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--slate-500);
+  font-size: .9rem;
+  pointer-events: none;
+}
+
+.form-control {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border: 1.5px solid var(--slate-300);
+  border-radius: 9px;
+  font-size: .9rem;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--slate-900);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+
+.btn-login {
+  width: 100%;
+  padding: 13px;
+  background: var(--blue-700);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: .95rem;
+  font-weight: 700;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-login:hover {
+  background: var(--blue-800);
+  box-shadow: 0 6px 18px rgba(29,78,216,.3);
+  transform: translateY(-1px);
+}
+
+.field-panel { display: none; }
+.field-panel.active { display: block; }
+
+.footer-note {
+  text-align: center;
+  margin-top: 24px;
+  font-size: .78rem;
+  color: var(--slate-500);
+}
+
+@media (max-width: 480px) {
+  .card-body { padding: 24px; }
+  .card-header { padding: 28px 24px 22px; }
+}
+</style>
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% endwith %}
+
+<div class="login-card">
+  <div class="card-header">
+    <div class="logo-mark"><i class="fas fa-graduation-cap"></i></div>
+    <div class="brand-name">ACERS</div>
+    <div class="brand-sub">Automated Course Evaluation System</div>
+  </div>
+
+  <div class="card-body">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">
+              <i class="fas fa-exclamation-circle"></i> {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-student" onclick="switchRole('student')">
+        <i class="fas fa-user-graduate"></i> Student
+      </button>
+      <button class="role-tab" id="tab-admin" onclick="switchRole('admin')">
+        <i class="fas fa-shield-halved"></i> Admin
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="role" id="role-field" value="student">
+
+      <div class="field-panel active" id="panel-student">
+        <div class="form-group">
+          <label class="form-label">Matric Number</label>
+          <div class="input-wrap">
+            <i class="fas fa-id-card input-icon"></i>
+            <input type="text" name="matric_number" class="form-control" placeholder="e.g. SU/22/CS/001" autocomplete="username">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-panel" id="panel-admin">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="email" name="email" class="form-control" placeholder="admin@acers.edu" autocomplete="email">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-wrap">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" autocomplete="current-password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login">
+        <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+
+    <div class="footer-note">
+      Your responses are anonymous and encrypted.
+    </div>
+  </div>
+</div>
+
+<script>
+function switchRole(role) {
+  document.getElementById('role-field').value = role;
+
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.field-panel').forEach(p => p.classList.remove('active'));
+
+  document.getElementById('tab-' + role).classList.add('active');
+  document.getElementById('panel-' + role).classList.add('active');
+}
+</script>
+</body>
+</html>
